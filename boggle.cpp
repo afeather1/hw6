@@ -94,6 +94,36 @@ std::set<std::string> boggle(const std::set<std::string>& dict, const std::set<s
 bool boggleHelper(const std::set<std::string>& dict, const std::set<std::string>& prefix, const std::vector<std::vector<char> >& board, 
 								   std::string word, std::set<std::string>& result, unsigned int r, unsigned int c, int dr, int dc)
 {
-//add your solution here!
+	// Off the board: nothing more can be added along this direction
+	if(r >= board.size() || c >= board.size())
+	{
+		return false;
+	}
 
+	// Extend the word with the current letter
+	word += board[r][c];
+
+	// Backtrack: if this word is not a prefix of any longer word,
+	// stop recursing. It may still be a word on its own.
+	if(prefix.find(word) == prefix.end())
+	{
+		if(dict.find(word) != dict.end())
+		{
+			result.insert(word);
+			return true;
+		}
+		return false;
+	}
+
+	// Try to find a longer word further along the same direction
+	bool foundLonger = boggleHelper(dict, prefix, board, word, result, r + dr, c + dc, dr, dc);
+
+	// Only add this word if no longer word was found along this path
+	if(!foundLonger && dict.find(word) != dict.end())
+	{
+		result.insert(word);
+		return true;
+	}
+
+	return foundLonger;
 }
